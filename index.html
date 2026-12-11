@@ -224,7 +224,6 @@
   .c-reel { padding: 0 0 var(--pad); }
   .reel {
     position: relative; overflow: hidden; --h: clamp(190px, 52vw, 240px); --gap: clamp(1.1rem, 2.6vw, 2rem);
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
     touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   }
   .reel-track { display: flex; width: max-content; will-change: transform; }   /* flyttes af scriptet: konstant fart, eller med fingeren/musen */
@@ -239,7 +238,7 @@
   .reel-frame.has-img .ph { display: none; }
   @media (min-width: 601px) { .reel { --h: clamp(140px, 14vw, 180px); } }   /* mindre billeder på tablet og computer */
   @media (prefers-reduced-motion: reduce) {
-    .reel { overflow-x: auto; touch-action: auto; cursor: auto; -webkit-mask-image: none; mask-image: none; }
+    .reel { overflow-x: auto; touch-action: auto; cursor: auto; }
     .reel-set[aria-hidden="true"] { display: none; }
   }
 
@@ -1182,7 +1181,7 @@ document.getElementById("copyBtn").addEventListener("click", async () => {
   let seed = 7270724;
   const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   const RATIOS = ["4 / 5", "1 / 1", "3 / 4", "5 / 4", "4 / 5", "3 / 4", "4 / 3"];
-  const TINTS = ["var(--blush)", "var(--champ)", "var(--rose)", "var(--paper)"];
+  const TINTS = ["var(--blush)", "var(--champ)", "var(--rose)"];
   const items = FORLOEB.map((p, i) => ({
     p,
     r: ((rnd() * 2 - 1) * 4).toFixed(1) + "deg",
