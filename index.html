@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Camilla & Gustavs bryllup – 24. juli 2027</title>
-<meta name="description" content="Program, menu, bordplan, overnatning og tilmelding til vores bryllup ved Limfjorden den 24. juli 2027.">
+<meta name="description" content="Program, menu, overnatning og tilmelding til vores bryllup ved Limfjorden den 24. juli 2027.">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="theme-color" content="#efe8d9">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%237d0201'/><g fill='none' stroke='%23efe8d9' stroke-width='5' stroke-linecap='round'><path d='M8 20q6-9 12 0t12 0t12 0t12 0'/><path d='M8 33q6-9 12 0t12 0t12 0t12 0'/><path d='M8 46q6-9 12 0t12 0t12 0t12 0'/></g></svg>">
@@ -177,7 +177,6 @@
   .c-stay { --bg: var(--champ); }
   .c-extra { --bg: var(--cream); }
   .c-toast { --bg: var(--blush); }
-  .c-seat { --bg: var(--paper); }
   .rsvp { --bg: var(--cream); }
   .wrap { max-width: 1100px; margin: 0 auto; position: relative; z-index: 1; }
   .lab { font-size: .85rem; margin: 0 0 1.2rem; display: flex; gap: .8rem; }
@@ -271,41 +270,6 @@
   .trow > span { opacity: .75; }
   .trow a, .trow b { font-weight: 500; text-align: right; overflow-wrap: anywhere; }
 
-  /* Bordplan */
-  .seat-tools { margin: 0 0 1.5rem; }
-  .linklike { background: none; border: 0; padding: .2rem 0; font: inherit; font-weight: 500; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-  .linklike:hover { opacity: .6; }
-  .tables { display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
-  @media (max-width: 820px) { .tables { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .tbl { text-align: center; border: 1px solid var(--ink); padding: 1.3rem 1rem 1.1rem; transition: background .25s; }
-  @media (hover: hover) { .tbl:hover { background: rgba(246,241,227,.6); } }
-  .tbl h3 { font-size: 1.5rem; font-weight: 500; letter-spacing: -.03em; margin: 0; }
-  .tbl .sub { font-size: .85rem; margin: 0 0 .7rem; min-height: 1.4em; }
-  .tbl-visual { position: relative; width: 180px; height: 180px; margin: 0 auto 1rem; }
-  .tbl-top { position: absolute; inset: 26%; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--paper); display: grid; place-items: center; font-size: 1.5rem; font-weight: 500; }
-  .seat { position: absolute; width: 24px; height: 24px; border-radius: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; font-size: .7rem; font-weight: 600; background: var(--ink); color: var(--cream); }
-  .tl { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .4s ease, visibility 0s .4s; }
-  .tl.open { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
-  .tl-inner { overflow: hidden; min-height: 0; }
-  .tl-inner ol { padding-top: .8rem; }
-  .tbl ol { list-style: none; margin: 0 auto; padding: 0; text-align: left; max-width: 230px; }
-  .tbl ol li { display: flex; gap: .6rem; font-size: .92rem; padding: .25rem 0; border-bottom: 1px solid var(--line); }
-  .tbl ol li b { flex: none; width: 1.3rem; font-weight: 600; }
-  .tbl ol li.empty span { opacity: .55; }
-  .tbl .more { font-size: .92rem; }
-
-  /* Find dit bord */
-  .seat-search { max-width: 520px; margin: 0 0 1rem; }
-  .seat-search label { display: block; }
-  .seat-search input { font-size: 1.3rem; }
-  .seat-search input:disabled { opacity: .55; cursor: not-allowed; }
-  .seat-result { min-height: 1.5em; margin: .5rem 0 0; font-weight: 500; }
-  .tbl, .js .tbl.reveal { transition: background .25s, box-shadow .25s, opacity .4s, transform .8s cubic-bezier(.2,.7,.2,1); }
-  .tbl.dim, .js .tbl.reveal.dim { opacity: .35; }
-  .tbl.hit { background: var(--paper); box-shadow: 0 0 0 3px var(--ink); }
-  .seat.hit { background: var(--tomato); }
-  .tbl ol li.hit { background: var(--rose); font-weight: 600; margin: 0 -.4rem; padding-left: .4rem; padding-right: .4rem; }
-
   /* Tilmelding */
   label { font-weight: 500; font-size: .95rem; }
   .hint { font-weight: 400; font-size: .88rem; opacity: .8; }
@@ -383,7 +347,6 @@
   .c-program .d-sp1 { right: calc(var(--edge) + 4px); top: clamp(2rem, 5vw, 4rem); width: 20px; animation-delay: -.8s; }
   .c-menu .d-bottle { right: var(--edge); top: clamp(3rem, 8vw, 6rem); width: clamp(100px, 13vw, 150px); transform: rotate(6deg); }
   .c-menu .d-sp1 { right: calc(var(--edge) + clamp(100px, 13vw, 150px) + 1rem); top: clamp(2.5rem, 6vw, 4.5rem); width: 22px; }
-  .c-seat .d-ball { right: var(--edge); top: 0; width: clamp(80px, 11vw, 130px); }
   .rsvp .d-cup1 { right: calc(var(--edge) + clamp(60px, 8vw, 96px) + .6rem); top: 18%; width: clamp(60px, 8vw, 96px); transform: rotate(14deg); }
   .rsvp .d-cup2 { right: var(--edge); top: 20%; width: clamp(60px, 8vw, 96px); transform: rotate(-14deg); }
   .rsvp .d-sp1 { right: calc(var(--edge) + clamp(60px, 8vw, 96px) - 8px); top: calc(18% - 34px); width: 22px; }
@@ -436,15 +399,6 @@
     #gate .gate-coupe, #gate .gate-notes { display: none; }
     #gate .gate-sun { width: 104px; right: 1rem; }
 
-    /* Bordplan: to borde ved siden af hinanden */
-    .tables { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
-    .tbl { padding: 1rem .6rem .8rem; }
-    .tbl h3 { font-size: 1.2rem; }
-    .tbl-visual { width: 128px; height: 128px; margin-bottom: .6rem; }
-    .tbl-top { font-size: 1.2rem; }
-    .seat { width: 19px; height: 19px; font-size: .6rem; }
-    .tbl ol li { font-size: .85rem; }
-    .tbl .more { font-size: .85rem; }
   }
   @media (max-width: 600px) and (max-height: 690px) {
     .hero { padding-bottom: 6.6rem; }
@@ -585,7 +539,7 @@
 
   <form id="gateForm" novalidate>
     <p class="gate-names" id="gateTitle">Camilla<br><i>&amp;</i> Gustav</p>
-    <p class="gate-lede">Velkommen til vores bryllup. Skriv adgangskoden fra invitationen for at se program, menu, bordplan og tilmelding.</p>
+    <p class="gate-lede">Velkommen til vores bryllup. Skriv adgangskoden fra invitationen for at se program, menu og tilmelding.</p>
 
     <div class="gate-pw">
       <input id="gatePw" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Adgangskode" aria-label="Adgangskode">
@@ -612,7 +566,6 @@
       <a class="chipb" href="#overnatning">Overnatning</a>
       <a class="chipb" href="#praktisk">Dresscode</a>
       <a class="chipb" href="#toastmaster">Toastmaster</a>
-      <a class="chipb" href="#bordplan">Bordplan</a>
     </div>
     <button type="button" class="chipb only-m" id="menuBtn" aria-expanded="false" aria-controls="sheet">Menu</button>
   </div>
@@ -628,8 +581,7 @@
     <li><a href="#overnatning"><span>04</span>Overnatning</a></li>
     <li><a href="#praktisk"><span>05</span>Dresscode og gaver</a></li>
     <li><a href="#toastmaster"><span>06</span>Toastmaster</a></li>
-    <li><a href="#bordplan"><span>07</span>Bordplan</a></li>
-    <li><a href="#tilmelding"><span>08</span>Tilmelding</a></li>
+    <li><a href="#tilmelding"><span>07</span>Tilmelding</a></li>
   </ol>
 </div>
 
@@ -901,28 +853,12 @@
     </div>
   </section>
 
-  <section class="sec c-seat" id="bordplan">
-  <svg class="ill deco d-ball d-keep" viewBox="0 0 100 118" aria-hidden="true" focusable="false"><g class="sway"><use href="#ill-ball"/></g></svg>
-    <div class="wrap">
-      <p class="lab reveal"><b>07</b> Bordplan</p>
-      <h2 class="t reveal">Find din<br>plads</h2>
-      <p class="lede reveal">Her kan du se, hvem du skal sidde sammen med til middagen. Bordplanen bliver fyldt ud, når alle har svaret.</p>
-      <div class="seat-search reveal">
-        <label for="seatQ">Find dit bord</label>
-        <input type="text" id="seatQ" placeholder="Skriv dit navn" autocomplete="off" spellcheck="false">
-        <p class="seat-result" id="seatResult" role="status" aria-live="polite"></p>
-      </div>
-      <p class="seat-tools reveal"><button type="button" class="linklike" id="toggleAll" aria-expanded="false">Vis alle gæster</button></p>
-      <div class="tables" id="tables"></div>
-    </div>
-  </section>
-
   <section class="sec rsvp" id="tilmelding">
   <svg class="ill deco d-cup1" viewBox="0 0 60 104" aria-hidden="true" focusable="false"><use href="#ill-coupe"/></svg>
   <svg class="ill deco d-cup2" viewBox="0 0 60 104" aria-hidden="true" focusable="false"><use href="#ill-coupe"/></svg>
   <svg class="ill deco spark d-sp1" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#ill-spark"/></svg>
     <div class="wrap">
-      <p class="lab reveal"><b>08</b> Tilmelding</p>
+      <p class="lab reveal"><b>07</b> Tilmelding</p>
       <h2 class="t reveal">Kommer<br>du?</h2>
       <p class="lede reveal">Giv os besked senest 1. maj 2027.</p>
 
@@ -981,18 +917,6 @@ const TOASTMASTER = {
   phone: "+45 60 88 98 27",       // <- ret telefonnummer
   deadline: "17. juli 2027"       // <- sidste frist for at kontakte ham
 };
-
-// Bordplan: ret navnene i "guests". Tomme pladser vises som "Ledig plads".
-// 6 borde med 8 pladser = 48 gæster.
-// Søgefeltet "Find dit bord" tænder af sig selv, så snart der står navne her.
-const TABLES = [
-  { name: "Bord 1", sub: "Brudeparret", seats: 8, guests: [] },
-  { name: "Bord 2", sub: "", seats: 8, guests: [] },
-  { name: "Bord 3", sub: "", seats: 8, guests: [] },
-  { name: "Bord 4", sub: "", seats: 8, guests: [] },
-  { name: "Bord 5", sub: "", seats: 8, guests: [] },
-  { name: "Bord 6", sub: "", seats: 8, guests: [] }
-];
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -1176,124 +1100,6 @@ document.getElementById("copyBtn").addEventListener("click", async () => {
   }
 });
 
-/* =====================================================
-   Bordplan
-   ===================================================== */
-(function renderTables() {
-  const host = document.getElementById("tables");
-  const allBtn = document.getElementById("toggleAll");
-  const rows = [];      // rækkerne i gæstelisten pr. bord
-  const seatEls = [];   // de små pladscirkler pr. bord
-
-  TABLES.forEach((t, idx) => {
-    const el = document.createElement("article");
-    el.className = "tbl reveal";
-    el.style.setProperty("--d", `${(idx % 4) * 0.08}s`);
-    let seats = "";
-    for (let i = 0; i < t.seats; i++) {
-      const a = (i / t.seats) * 2 * Math.PI - Math.PI / 2;
-      seats += `<span class="seat" style="left:${50 + 43 * Math.cos(a)}%;top:${50 + 43 * Math.sin(a)}%">${i + 1}</span>`;
-    }
-    const num = t.name.replace(/\D+/g, "");
-    let list = "";
-    for (let i = 0; i < t.seats; i++) {
-      const g = t.guests[i];
-      list += `<li class="${g ? "" : "empty"}"><b>${i + 1}</b><span>${g ? g : "Ledig plads"}</span></li>`;
-    }
-    el.innerHTML = `
-      <h3>${t.name}</h3>
-      <p class="sub">${t.sub || ""}</p>
-      <div class="tbl-visual" role="img" aria-label="${t.name} med ${t.seats} pladser">
-        <div class="tbl-top">${num}</div>${seats}
-      </div>
-      <button type="button" class="linklike more" aria-expanded="false" aria-controls="tl-${idx}">Vis gæster</button>
-      <div class="tl" id="tl-${idx}"><div class="tl-inner"><ol>${list}</ol></div></div>`;
-    host.appendChild(el);
-    rows.push([...el.querySelectorAll(".tl-inner li")]);
-    seatEls.push([...el.querySelectorAll(".seat")]);
-  });
-
-  const cards = [...host.querySelectorAll(".tbl")];
-  function setOpen(card, open) {
-    card.querySelector(".tl").classList.toggle("open", open);
-    const b = card.querySelector(".more");
-    b.setAttribute("aria-expanded", String(open));
-    b.textContent = open ? "Skjul gæster" : "Vis gæster";
-  }
-  function syncAll() {
-    const allOpen = cards.every(c => c.querySelector(".tl").classList.contains("open"));
-    allBtn.textContent = allOpen ? "Skjul alle gæster" : "Vis alle gæster";
-    allBtn.setAttribute("aria-expanded", String(allOpen));
-  }
-  host.addEventListener("click", e => {
-    const b = e.target.closest(".more");
-    if (!b) return;
-    const card = b.closest(".tbl");
-    setOpen(card, !card.querySelector(".tl").classList.contains("open"));
-    syncAll();
-  });
-  allBtn.addEventListener("click", () => {
-    const open = allBtn.getAttribute("aria-expanded") !== "true";
-    cards.forEach(c => setOpen(c, open));
-    syncAll();
-  });
-
-  /* ---------- Find dit bord ---------- */
-  const q = document.getElementById("seatQ");
-  const out = document.getElementById("seatResult");
-  // Små bogstaver og uden accenter, så "Zoe" også finder "Zoë"
-  const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  if (!TABLES.some(t => t.guests.some(Boolean))) {
-    q.disabled = true;
-    q.placeholder = "Bordplanen er ikke klar endnu";
-  }
-  let target = -1;
-  let scrollTimer;
-
-  function search() {
-    cards.forEach(c => c.classList.remove("hit", "dim"));
-    rows.forEach(r => r.forEach(li => li.classList.remove("hit")));
-    seatEls.forEach(r => r.forEach(s => s.classList.remove("hit")));
-    target = -1;
-
-    const text = norm(q.value).trim();
-    if (text.length < 2) { out.textContent = ""; return; }
-    const words = text.split(/\s+/);
-
-    const hits = [];
-    TABLES.forEach((t, ti) => t.guests.forEach((g, gi) => {
-      if (g && words.every(w => norm(g).includes(w))) hits.push({ ti, gi, name: g });
-    }));
-    if (!hits.length) {
-      out.textContent = "Vi kan ikke finde det navn. Prøv dit fornavn eller efternavn.";
-      return;
-    }
-
-    const tables = [...new Set(hits.map(h => h.ti))];
-    cards.forEach((c, i) => {
-      const on = tables.includes(i);
-      c.classList.toggle("hit", on);
-      c.classList.toggle("dim", !on);
-      setOpen(c, on);
-    });
-    hits.forEach(h => { rows[h.ti][h.gi].classList.add("hit"); seatEls[h.ti][h.gi].classList.add("hit"); });
-    syncAll();
-
-    out.textContent = hits.slice(0, 4).map(h => `${h.name}: ${TABLES[h.ti].name}, plads ${h.gi + 1}`).join(" · ")
-      + (hits.length > 4 ? " · …" : "")
-      + (hits.length > 1 ? ". Flere navne passer, så skriv både for- og efternavn." : ".");
-    if (tables.length === 1) target = tables[0];
-  }
-
-  q.addEventListener("input", () => {
-    search();
-    clearTimeout(scrollTimer);
-    // Vent til gæstelisten er foldet ud, og bladr så til bordet
-    scrollTimer = setTimeout(() => {
-      if (target >= 0) cards[target].scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
-    }, 500);
-  });
-})();
 initReveal();
 
 /* =====================================================
