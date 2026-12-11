@@ -73,11 +73,10 @@
   .nav {
     position: fixed; top: 0; left: 0; right: 0; z-index: 30; padding-top: var(--safe-top);
     background: transparent; border-bottom: 1px solid transparent;
-    transition: background .3s ease, border-color .3s ease;
+    transition: border-color .3s ease;   /* ingen baggrundsovergang: farven følger siden direkte */
   }
   .scrolled .nav {
-    background: rgba(var(--bar-rgb, 239,232,217), .94); border-bottom-color: rgba(125,2,1,.1);
-    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    background: rgb(var(--bar-rgb, 239,232,217)); border-bottom-color: rgba(125,2,1,.1);   /* helt dækkende, så mobilens statuslinje kan aflæse farven */
   }
   .capsule { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 3.75rem; max-width: calc(1100px + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
   .nav-l { display: flex; align-items: center; min-width: 0; }
@@ -1151,7 +1150,7 @@ initReveal();
       if (i === 1) t *= Math.min(1, scrollY / (H * 0.25));   // forsiden er ren abrikos, indtil man begynder at scrolle
       if (t > 0) cur = mix(cur, L[i], t);
     }
-    document.body.style.backgroundColor = rgb(cur);
+    document.body.style.backgroundColor = document.documentElement.style.backgroundColor = rgb(cur);
     if (sun) sun.style.transform = `translateY(${Math.round(-Math.min(scrollY, hero.offsetHeight) * 0.18)}px)`;
   }
   const request = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
