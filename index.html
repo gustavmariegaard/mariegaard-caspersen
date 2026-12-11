@@ -264,7 +264,7 @@
   .rabat .small { margin: 0; }
   .rabat b { display: block; font-size: clamp(3rem, 8vw, 4.6rem); font-weight: 500; letter-spacing: -.045em; line-height: 1; margin: .2rem 0 1rem; }
   .code { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border: 1px solid var(--cream); padding: .8rem 1rem; font-size: 1.5rem; letter-spacing: -.02em; }
-  .code #codeText { user-select: all; -webkit-user-select: all; }
+  .code #codeText { min-width: 0; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
   .code button { font: inherit; font-size: .85rem; font-weight: 500; background: none; border: 0; border-bottom: 1px solid var(--cream); color: var(--cream); cursor: pointer; padding: .2rem 0; }
   .code button:hover { opacity: .6; }
   .msg { margin: .6rem 0 0; min-height: 1.4em; font-size: .9rem; }
@@ -796,7 +796,7 @@
           <p class="small">Rabatkode til hyttebooking</p>
           <b>10 % rabat</b>
           <div class="code">
-            <span id="codeText">BRYLLUP2027</span>
+            <span id="codeText">BRYLLUPPASKYDEBANEN</span>
             <button type="button" id="copyBtn">Kopier</button>
           </div>
           <p class="msg" id="copyMsg" aria-live="polite"></p>
