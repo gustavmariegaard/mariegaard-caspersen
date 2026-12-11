@@ -222,7 +222,7 @@
 
   /* Fotobånd: billeder fra vores forhold, der glider ind og ud af skærmen */
   .c-reel { padding: 0; }
-  .c-reel + .c-program { padding-top: clamp(1.5rem, 4vw, 3rem); }   /* kortere afstand fra billederne ned til programmet */
+  /* Fotobåndet har samme afstand over og under: afsnittenes normale luft (--pad) + båndets egen luft */
   .reel {
     position: relative; overflow: hidden; --h: clamp(190px, 52vw, 240px); --gap: clamp(1.1rem, 2.6vw, 2rem);
     touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
