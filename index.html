@@ -91,7 +91,12 @@
   .cta { min-height: 38px; padding: 0 1.15rem; background: var(--ink); color: var(--cream); border-radius: 6px; }
   .cta::after { display: none; }
   .cta:hover { background: #5f0100; }
-  .only-m::before { content: ""; display: inline-block; width: 15px; height: 7px; margin-right: .65rem; border-top: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; }
+  .burger { position: relative; flex: none; width: 20px; height: 11px; margin-right: .7rem; }
+  .burger i { position: absolute; left: 0; right: 0; height: 1.5px; background: currentColor; transition: top .3s ease, transform .3s ease; }
+  .burger i:nth-child(1) { top: 1px; }
+  .burger i:nth-child(2) { top: 8px; }
+  [aria-expanded="true"] > .burger i:nth-child(1) { top: 4.5px; transform: rotate(45deg); }
+  [aria-expanded="true"] > .burger i:nth-child(2) { top: 4.5px; transform: rotate(-45deg); }
   .only-m::after { display: none; }
   .skip { position: absolute; left: .5rem; top: -4rem; z-index: 60; background: var(--ink); color: var(--cream); padding: .7rem 1rem; border-radius: 4px; transition: top .2s; }
   .skip:focus { top: calc(.5rem + var(--safe-top)); }
@@ -105,17 +110,18 @@
   }
   .menu-open .sheet { opacity: 1; visibility: visible; }
   .menu-open, .menu-open body { overflow: hidden; }
-  /* Menuark: skarpe, tydelige linjer og kraftigere skrift */
+  /* Menuark: skarpe, tydelige linjer */
   .menu-open .nav { border-bottom-color: var(--ink); }
   .sheet { -webkit-font-smoothing: antialiased; }
   .sheet ol { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--ink); }
   .sheet li a {
     display: flex; gap: 1.1rem; align-items: baseline; padding: .95rem 0; border-top: 1px solid var(--ink);
-    font-size: clamp(1.9rem, 8vw, 2.8rem); font-weight: 600; line-height: 1.05; letter-spacing: -.035em;
+    font-size: clamp(1.9rem, 8vw, 2.8rem); font-weight: 500; line-height: 1.05; letter-spacing: -.035em;
     text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent;
   }
   .sheet li:first-child a { border-top: 0; }   /* bjælkens streg er den øverste linje */
-  .sheet li a span { font-size: .8rem; font-weight: 600; letter-spacing: .02em; min-width: 1.8rem; font-variant-numeric: tabular-nums; }
+  .sheet li a b { font: inherit; letter-spacing: inherit; }
+  .sheet li a span { font-size: .8rem; font-weight: 500; letter-spacing: .02em; min-width: 1.8rem; font-variant-numeric: tabular-nums; }
   .sheet li a:active { background: var(--ink); color: var(--cream); margin: 0 calc(var(--gutter) * -1); padding-left: var(--gutter); padding-right: var(--gutter); }
   @media (max-width: 960px) { .nav-links { display: none; } .only-m { display: inline-flex; } }
 
@@ -576,7 +582,7 @@
       <a class="chipb" href="#praktisk">Dresscode</a>
       <a class="chipb" href="#toastmaster">Toastmaster</a>
     </div>
-    <button type="button" class="chipb only-m" id="menuBtn" aria-expanded="false" aria-controls="sheet">Menu</button>
+    <button type="button" class="chipb only-m" id="menuBtn" aria-expanded="false" aria-controls="sheet"><span class="burger" aria-hidden="true"><i></i><i></i></span><span class="lbl">Menu</span></button>
   </div>
   <a class="chipb cta" href="#tilmelding">Tilmelding</a>
  </div>
@@ -584,13 +590,13 @@
 
 <div class="sheet" id="sheet" aria-hidden="true">
   <ol>
-    <li><a href="#program"><span>01</span>Program</a></li>
-    <li><a href="#menu"><span>02</span>Mad</a></li>
-    <li><a href="#sted"><span>03</span>Sted</a></li>
-    <li><a href="#overnatning"><span>04</span>Overnatning</a></li>
-    <li><a href="#praktisk"><span>05</span>Dresscode og gaver</a></li>
-    <li><a href="#toastmaster"><span>06</span>Toastmaster</a></li>
-    <li><a href="#tilmelding"><span>07</span>Tilmelding</a></li>
+    <li><a href="#program"><span>01</span><b>Program</b></a></li>
+    <li><a href="#menu"><span>02</span><b>Mad</b></a></li>
+    <li><a href="#sted"><span>03</span><b>Sted</b></a></li>
+    <li><a href="#overnatning"><span>04</span><b>Overnatning</b></a></li>
+    <li><a href="#praktisk"><span>05</span><b>Dresscode og gaver</b></a></li>
+    <li><a href="#toastmaster"><span>06</span><b>Toastmaster</b></a></li>
+    <li><a href="#tilmelding"><span>07</span><b>Tilmelding</b></a></li>
   </ol>
 </div>
 
@@ -947,7 +953,7 @@ document.querySelectorAll("[data-tm]").forEach(el => {
   function set(open) {
     root.classList.toggle("menu-open", open);
     btn.setAttribute("aria-expanded", String(open));
-    btn.textContent = open ? "Luk" : "Menu";
+    btn.querySelector(".lbl").textContent = open ? "Luk" : "Menu";
     sheet.setAttribute("aria-hidden", String(!open));
     document.dispatchEvent(new Event("menutoggle"));
   }
@@ -1321,7 +1327,11 @@ initReveal();
     const rgbs = (n.length === 3 && !dark) ? n.join(",") : "239,232,217";
     document.documentElement.style.setProperty("--bar-rgb", rgbs);
     // Mobilbrowserens statuslinje følger samme farve som bjælken (og hænger ikke fast i en gammel farve)
-    const hex = "#" + rgbs.split(",").map(v => Math.round(+v).toString(16).padStart(2, "0")).join("");
+    let hex = "#" + rgbs.split(",").map(v => Math.round(+v).toString(16).padStart(2, "0")).join("");
+    if (document.documentElement.classList.contains("menu-open")) {   // åben menu: statuslinjen følger menuens egen farve (fx den røde)
+      const m = getComputedStyle(document.getElementById("sheet")).backgroundColor.match(/[\d.]+/g);
+      if (m && m.length >= 3) hex = "#" + m.slice(0, 3).map(v => Math.round(+v).toString(16).padStart(2, "0")).join("");
+    }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta && meta.getAttribute("content") !== hex) meta.setAttribute("content", hex);
   }
