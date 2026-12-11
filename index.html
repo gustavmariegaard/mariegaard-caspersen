@@ -104,8 +104,6 @@
     opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s;
   }
   .menu-open .sheet { opacity: 1; visibility: visible; }
-  /* Når menuen er åben, er bjælken helt dækkende i samme farve som menuen, så de to flyder sammen */
-  .menu-open .nav { background: rgb(var(--bar-rgb, 239,232,217)); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .menu-open, .menu-open body { overflow: hidden; }
   .sheet ol { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
   .sheet li a { display: flex; gap: 1rem; align-items: baseline; padding: 1rem 0; border-top: 1px solid var(--line); font-size: clamp(1.7rem, 7vw, 2.6rem); font-weight: 500; letter-spacing: -.03em; text-decoration: none; color: inherit; }
@@ -942,6 +940,7 @@ document.querySelectorAll("[data-tm]").forEach(el => {
     btn.setAttribute("aria-expanded", String(open));
     btn.textContent = open ? "Luk" : "Menu";
     sheet.setAttribute("aria-hidden", String(!open));
+    document.dispatchEvent(new Event("menutoggle"));
   }
   btn.addEventListener("click", () => set(!root.classList.contains("menu-open")));
   sheet.addEventListener("click", e => { if (e.target.closest("a")) set(false); });
@@ -1310,11 +1309,17 @@ initReveal();
     if (!c || c === "transparent" || c === "rgba(0, 0, 0, 0)") c = getComputedStyle(document.body).backgroundColor;
     const n = (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
     const dark = n.length === 3 && (0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2]) < 110;   // over den røde bund beholdes fløde
-    document.documentElement.style.setProperty("--bar-rgb", (n.length === 3 && !dark) ? n.join(",") : "239,232,217");
+    const rgbs = (n.length === 3 && !dark) ? n.join(",") : "239,232,217";
+    document.documentElement.style.setProperty("--bar-rgb", rgbs);
+    // Mobilbrowserens statuslinje følger samme farve som bjælken (og hænger ikke fast i en gammel farve)
+    const hex = "#" + rgbs.split(",").map(v => Math.round(+v).toString(16).padStart(2, "0")).join("");
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta && meta.getAttribute("content") !== hex) meta.setAttribute("content", hex);
   }
   const request = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   addEventListener("scroll", request, { passive: true });
   addEventListener("resize", request);
+  document.addEventListener("menutoggle", () => { request(); setTimeout(request, 350); });
   update();
 })();
 
