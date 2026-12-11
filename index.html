@@ -97,13 +97,15 @@
   .skip:focus { top: calc(.5rem + var(--safe-top)); }
   .only-m { display: none; }
   .sheet {
-    position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 29; overflow-y: auto; background: var(--cream);
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 29; overflow-y: auto; background: rgb(var(--bar-rgb, 239,232,217));   /* samme farve som bjælken, som følger sidens baggrund */
     height: 100vh; height: 100lvh;   /* hele skærmen, også under mobilens værktøjslinjer */
     overscroll-behavior: contain;
     padding: calc(4.5rem + var(--safe-top)) var(--gutter) calc(2rem + var(--safe-bottom));
     opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s;
   }
   .menu-open .sheet { opacity: 1; visibility: visible; }
+  /* Når menuen er åben, er bjælken helt dækkende i samme farve som menuen, så de to flyder sammen */
+  .menu-open .nav { background: rgb(var(--bar-rgb, 239,232,217)); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .menu-open, .menu-open body { overflow: hidden; }
   .sheet ol { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
   .sheet li a { display: flex; gap: 1rem; align-items: baseline; padding: 1rem 0; border-top: 1px solid var(--line); font-size: clamp(1.7rem, 7vw, 2.6rem); font-weight: 500; letter-spacing: -.03em; text-decoration: none; color: inherit; }
