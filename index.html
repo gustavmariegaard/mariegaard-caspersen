@@ -100,14 +100,23 @@
     position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 29; overflow-y: auto; background: rgb(var(--bar-rgb, 239,232,217));   /* samme farve som bjælken, som følger sidens baggrund */
     height: 100vh; height: 100lvh;   /* hele skærmen, også under mobilens værktøjslinjer */
     overscroll-behavior: contain;
-    padding: calc(4.5rem + var(--safe-top)) var(--gutter) calc(2rem + var(--safe-bottom));
+    padding: calc(3.75rem + var(--safe-top)) var(--gutter) calc(5rem + var(--safe-bottom));   /* ekstra luft nederst, så sidste punkt kan scrolles fri af mobilens værktøjslinje */
     opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s;
   }
   .menu-open .sheet { opacity: 1; visibility: visible; }
   .menu-open, .menu-open body { overflow: hidden; }
-  .sheet ol { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
-  .sheet li a { display: flex; gap: 1rem; align-items: baseline; padding: 1rem 0; border-top: 1px solid var(--line); font-size: clamp(1.7rem, 7vw, 2.6rem); font-weight: 500; letter-spacing: -.03em; text-decoration: none; color: inherit; }
-  .sheet li a span { font-size: .8rem; font-weight: 500; letter-spacing: 0; min-width: 1.6rem; }
+  /* Menuark: skarpe, tydelige linjer og kraftigere skrift */
+  .menu-open .nav { border-bottom-color: var(--ink); }
+  .sheet { -webkit-font-smoothing: antialiased; }
+  .sheet ol { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--ink); }
+  .sheet li a {
+    display: flex; gap: 1.1rem; align-items: baseline; padding: .95rem 0; border-top: 1px solid var(--ink);
+    font-size: clamp(1.9rem, 8vw, 2.8rem); font-weight: 600; line-height: 1.05; letter-spacing: -.035em;
+    text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent;
+  }
+  .sheet li:first-child a { border-top: 0; }   /* bjælkens streg er den øverste linje */
+  .sheet li a span { font-size: .8rem; font-weight: 600; letter-spacing: .02em; min-width: 1.8rem; font-variant-numeric: tabular-nums; }
+  .sheet li a:active { background: var(--ink); color: var(--cream); margin: 0 calc(var(--gutter) * -1); padding-left: var(--gutter); padding-right: var(--gutter); }
   @media (max-width: 960px) { .nav-links { display: none; } .only-m { display: inline-flex; } }
 
   /* ---------- Scroll-indikator (kun øverst på forsiden) ---------- */
