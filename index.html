@@ -221,7 +221,8 @@
   .facts b { font-weight: 500; }
 
   /* Fotobånd: billeder fra vores forhold, der glider ind og ud af skærmen */
-  .c-reel { padding: 0 0 var(--pad); }
+  .c-reel { padding: 0; }
+  .c-reel + .c-program { padding-top: clamp(1.5rem, 4vw, 3rem); }   /* kortere afstand fra billederne ned til programmet */
   .reel {
     position: relative; overflow: hidden; --h: clamp(190px, 52vw, 240px); --gap: clamp(1.1rem, 2.6vw, 2rem);
     touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
@@ -236,7 +237,7 @@
   .reel-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
   .reel-frame .ph { position: absolute; left: 50%; top: 50%; width: 34px; height: auto; transform: translate(-50%, -50%); color: var(--ink); opacity: .35; }
   .reel-frame.has-img .ph { display: none; }
-  @media (min-width: 601px) { .reel { --h: clamp(140px, 14vw, 180px); } }   /* mindre billeder på tablet og computer */
+  @media (min-width: 601px) { .reel { --h: clamp(168px, 16.8vw, 216px); } }   /* mindre billeder på tablet og computer */
   @media (prefers-reduced-motion: reduce) {
     .reel { overflow-x: auto; touch-action: auto; cursor: auto; }
     .reel-set[aria-hidden="true"] { display: none; }
@@ -598,7 +599,7 @@
   <div class="nav-l">
     <div class="nav-links">
       <a class="chipb" href="#program">Program</a>
-      <a class="chipb" href="#menu">Mad</a>
+      <a class="chipb" href="#menu">Middag</a>
       <a class="chipb" href="#sted">Sted</a>
       <a class="chipb" href="#overnatning">Overnatning</a>
       <a class="chipb" href="#praktisk">Dresscode</a>
@@ -613,7 +614,7 @@
 <div class="sheet" id="sheet" aria-hidden="true">
   <ol>
     <li><a href="#program"><span>01</span><b>Program</b></a></li>
-    <li><a href="#menu"><span>02</span><b>Mad</b></a></li>
+    <li><a href="#menu"><span>02</span><b>Middag</b></a></li>
     <li><a href="#sted"><span>03</span><b>Sted</b></a></li>
     <li><a href="#overnatning"><span>04</span><b>Overnatning</b></a></li>
     <li><a href="#praktisk"><span>05</span><b>Dresscode og gaver</b></a></li>
@@ -722,7 +723,7 @@
   <svg class="ill deco d-bottle" viewBox="0 0 112 128" aria-hidden="true" focusable="false"><use href="#ill-bottle"/></svg>
   <svg class="ill deco spark d-sp1" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#ill-spark"/></svg>
     <div class="wrap">
-      <p class="lab reveal"><b>02</b> Mad</p>
+      <p class="lab reveal"><b>02</b> Middag</p>
       <span class="chip reveal">Kommer snart</span>
       <h2 class="t reveal">Menuen<br>finpudses</h2>
       <p class="lede reveal">Vi er stadig ved at lægge den sidste hånd på menuen. Maden serveres som social dining i tre heats: Retterne kommer ind til bordet, og I deler.</p>
