@@ -185,6 +185,7 @@
   /* Når scriptet kører, glider baggrunden blødt mellem afsnittenes farver (se "Farveglidning" i scriptet) */
   .blend .sec, .blend .hero { background: transparent; }
   .c-welcome { --bg: var(--paper); }
+  .c-reel { --bg: var(--paper); }
   .c-program { --bg: var(--champ); }
   .c-menu { --bg: var(--cream); }
   .c-sted { --bg: var(--paper); }
@@ -218,6 +219,32 @@
   .facts { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
   .facts li { display: grid; grid-template-columns: minmax(120px, 220px) 1fr; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
   .facts b { font-weight: 500; }
+
+  /* Fotobånd: billeder fra vores forhold, der glider ind og ud af skærmen */
+  .c-reel { padding: 0 0 var(--pad); }
+  .c-reel .wrap { max-width: calc(1100px + 2 * var(--gutter)); padding: 0 var(--gutter); }
+  .reel {
+    position: relative; overflow: hidden; margin-top: .5rem; --h: clamp(210px, 30vw, 320px); --gap: clamp(1.1rem, 2.6vw, 2rem);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
+  .reel-track { display: flex; width: max-content; animation: reel-move var(--dur, 60s) linear infinite; will-change: transform; }
+  .reel:hover .reel-track, .reel:focus-within .reel-track { animation-play-state: paused; }
+  .reel-set { display: flex; align-items: center; gap: var(--gap); padding: 3.4rem var(--gap) 3.4rem 0; }
+  @keyframes reel-move { to { transform: translateX(-50%); } }
+  .reel-item { flex: none; margin: 0; transform: translateY(var(--y, 0)) rotate(var(--r, 0deg)); }
+  .reel-frame {
+    position: relative; height: var(--h); aspect-ratio: var(--ar, 4 / 5); border-radius: 20px; overflow: hidden;
+    background: var(--bgc, var(--blush)); box-shadow: 0 8px 22px rgba(125,2,1,.14);
+  }
+  .reel-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .reel-frame .ph { position: absolute; left: 50%; top: 50%; width: 34px; height: auto; transform: translate(-50%, -50%); color: var(--ink); opacity: .35; }
+  .reel-frame.has-img .ph { display: none; }
+  .reel-item figcaption { margin-top: .6rem; text-align: center; font-size: .85rem; font-weight: 500; }
+  @media (max-width: 600px) { .reel { --h: clamp(190px, 52vw, 240px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .reel { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+    .reel-set[aria-hidden="true"] { display: none; }
+  }
 
   /* Program */
   .pl { display: grid; grid-template-columns: 110px 1fr; gap: 1rem; padding: 1.1rem 0; border-top: 1px solid var(--line); align-items: baseline; }
@@ -668,6 +695,15 @@
     </div>
   </section>
 
+  <section class="sec c-reel" id="forloeb" aria-label="Billeder fra vores forhold">
+    <div class="wrap">
+      <p class="lab reveal"><b>Vores historie</b></p>
+    </div>
+    <div class="reel reveal" id="reel" role="group" aria-label="Billeder fra vi mødte hinanden til nu">
+      <div class="reel-track" id="reelTrack"></div>
+    </div>
+  </section>
+
   <section class="sec c-program" id="program">
   <svg class="ill deco d-tower" viewBox="0 0 132 94" aria-hidden="true" focusable="false"><use href="#ill-tower"/></svg>
   <svg class="ill deco d-notes" viewBox="0 0 52 56" aria-hidden="true" focusable="false"><use href="#ill-notes"/></svg>
@@ -919,6 +955,21 @@ const RSVP = {
   sms: "+45 26 27 09 96"                 // <- nummeret, som sms-tilmeldinger sendes til
 };
 
+// Fotobånd: billeder fra jeres forhold, fra første gang til nu.
+// Læg billederne i mappen "billeder" og ret filnavnene herunder. Tilføj eller slet linjer, som I vil (4-12 billeder er pænest).
+// "caption" er en lille tekst under billedet og kan udelades. "ratio" (fx "3 / 4", "1 / 1" eller "4 / 3") kan sættes, hvis I vil bestemme formen selv.
+// Mangler et billede, vises en farvet ramme med et hjerte, så I kan se pladsen.
+const FORLOEB = [
+  { src: "billeder/forloeb-1.jpg", caption: "Dengang vi mødte hinanden" },
+  { src: "billeder/forloeb-2.jpg" },
+  { src: "billeder/forloeb-3.jpg" },
+  { src: "billeder/forloeb-4.jpg" },
+  { src: "billeder/forloeb-5.jpg" },
+  { src: "billeder/forloeb-6.jpg" },
+  { src: "billeder/forloeb-7.jpg" },
+  { src: "billeder/forloeb-8.jpg", caption: "I dag" }
+];
+
 // Adgangskode til siden (store/små bogstaver er ligegyldige)
 const PASSWORD = "qwerty123";
 
@@ -1127,6 +1178,58 @@ document.getElementById("copyBtn").addEventListener("click", async () => {
   }
 });
 
+/* =====================================================
+   Fotobånd
+   Billederne får en lille tilfældig drejning og højde (samme hver gang), og båndet kører i ring.
+   ===================================================== */
+(function reelBand() {
+  const track = document.getElementById("reelTrack");
+  if (!track || !FORLOEB.length) { const sec = document.getElementById("forloeb"); if (sec) sec.hidden = true; return; }
+  let seed = 7270724;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const RATIOS = ["4 / 5", "1 / 1", "3 / 4", "5 / 4", "4 / 5", "3 / 4", "4 / 3"];
+  const TINTS = ["var(--blush)", "var(--champ)", "var(--rose)", "var(--paper)"];
+  const items = FORLOEB.map((p, i) => ({
+    p,
+    r: ((rnd() * 2 - 1) * 4).toFixed(1) + "deg",
+    y: Math.round((rnd() * 2 - 1) * 26) + "px",
+    ar: p.ratio || RATIOS[Math.floor(rnd() * RATIOS.length)],
+    tint: TINTS[i % TINTS.length]
+  }));
+
+  function makeSet(hidden) {
+    const set = document.createElement("div");
+    set.className = "reel-set";
+    if (hidden) set.setAttribute("aria-hidden", "true");
+    items.forEach(it => {
+      const fig = document.createElement("figure");
+      fig.className = "reel-item";
+      fig.style.cssText = `--r:${it.r};--y:${it.y};--ar:${it.ar};--bgc:${it.tint}`;
+      const frame = document.createElement("div");
+      frame.className = "reel-frame";
+      frame.innerHTML = '<svg class="ph ill" viewBox="0 0 24 22" aria-hidden="true" focusable="false"><use href="#ill-heart"/></svg>';
+      if (it.p.src) {
+        const img = new Image();
+        img.loading = "lazy"; img.decoding = "async";
+        img.alt = hidden ? "" : (it.p.alt || it.p.caption || "Billede fra vores forhold");
+        img.addEventListener("load", () => frame.classList.add("has-img"));
+        img.addEventListener("error", () => {
+          if (!img.dataset.retry && img.src.includes("/billeder/")) { img.dataset.retry = "1"; img.src = it.p.src.replace(/^.*\//, ""); }
+          else img.remove();
+        });
+        img.src = it.p.src;
+        frame.appendChild(img);
+      }
+      fig.appendChild(frame);
+      if (it.p.caption) { const c = document.createElement("figcaption"); c.textContent = it.p.caption; fig.appendChild(c); }
+      set.appendChild(fig);
+    });
+    return set;
+  }
+  track.append(makeSet(false), makeSet(true));
+  track.style.setProperty("--dur", Math.max(30, items.length * 7) + "s");   // ca. 7 sekunder pr. billede
+})();
+
 initReveal();
 
 /* =====================================================
@@ -1182,7 +1285,7 @@ initReveal();
    ===================================================== */
 (function sparkleField() {
   const PAD = 22;                                  // luft mellem en stjerne og alt andet
-  const BOXES = "svg, img, iframe, .alb, .heat, .tbl, .tcard, .rabat, .notice, .tile, .map, .pl, .facts li, .btn, .chip, .switch";
+  const BOXES = "svg, img, iframe, .alb, .heat, .tbl, .tcard, .rabat, .notice, .tile, .map, .pl, .facts li, .btn, .chip, .switch, .reel";
   const rng = seed => () => {
     seed = (seed + 0x6D2B79F5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
