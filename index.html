@@ -934,6 +934,18 @@ const TOASTMASTER = {
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/* Bjælkens farve (og mobilens statuslinje) sættes ét sted, i samme billede som baggrunden skifter */
+const barMeta = document.querySelector('meta[name="theme-color"]');
+let barKey = "";
+function setBarColor(r, g, b) {
+  r = Math.round(r); g = Math.round(g); b = Math.round(b);
+  const key = r + "," + g + "," + b;
+  if (key === barKey) return;
+  barKey = key;
+  document.documentElement.style.setProperty("--bar-rgb", key);
+  if (barMeta) barMeta.setAttribute("content", "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join(""));
+}
+
 /* Udfyld toastmasterens oplysninger ud fra indstillingerne øverst */
 document.querySelectorAll("[data-tm]").forEach(el => {
   const k = el.dataset.tm;
@@ -1151,6 +1163,8 @@ initReveal();
       if (t > 0) cur = mix(cur, L[i], t);
     }
     document.body.style.backgroundColor = document.documentElement.style.backgroundColor = rgb(cur);
+    setBarColor(...cur.map(v => Math.pow(v, 1 / G) * 255));       // bjælken = baggrunden, i samme billede
+    document.documentElement.classList.toggle("scrolled", scrollY > 8);
     if (sun) sun.style.transform = `translateY(${Math.round(-Math.min(scrollY, hero.offsetHeight) * 0.18)}px)`;
   }
   const request = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
@@ -1317,22 +1331,14 @@ initReveal();
     map.forEach(x => x.a.setAttribute("aria-current", x === cur ? "true" : "false"));
     document.documentElement.classList.toggle("scrolled", scrollY > 8);
 
-    // Bjælken får samme farve som afsnittet under den, så den glider ind i siden i stedet for at stå som et fremmed bånd
-    const sec = document.elementsFromPoint(innerWidth / 2, 30).map(e => e.closest("header.hero, main > section, footer")).find(Boolean);
-    let c = sec ? getComputedStyle(sec).backgroundColor : "";
-    if (!c || c === "transparent" || c === "rgba(0, 0, 0, 0)") c = getComputedStyle(document.body).backgroundColor;
-    const n = (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
-    const dark = n.length === 3 && (0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2]) < 110;   // over den røde bund beholdes fløde
-    const rgbs = (n.length === 3 && !dark) ? n.join(",") : "239,232,217";
-    document.documentElement.style.setProperty("--bar-rgb", rgbs);
-    // Mobilbrowserens statuslinje følger samme farve som bjælken (og hænger ikke fast i en gammel farve)
-    let hex = "#" + rgbs.split(",").map(v => Math.round(+v).toString(16).padStart(2, "0")).join("");
-    if (document.documentElement.classList.contains("menu-open")) {   // åben menu: statuslinjen følger menuens egen farve (fx den røde)
-      const m = getComputedStyle(document.getElementById("sheet")).backgroundColor.match(/[\d.]+/g);
-      if (m && m.length >= 3) hex = "#" + m.slice(0, 3).map(v => Math.round(+v).toString(16).padStart(2, "0")).join("");
+    if (reduce) {   // uden glidende baggrund: bjælken får farven fra afsnittet under den
+      const sec = document.elementsFromPoint(innerWidth / 2, 30).map(e => e.closest("header.hero, main > section, footer")).find(Boolean);
+      let c = sec ? getComputedStyle(sec).backgroundColor : "";
+      if (!c || c === "transparent" || c === "rgba(0, 0, 0, 0)") c = getComputedStyle(document.body).backgroundColor;
+      const n = (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+      const dark = n.length === 3 && (0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2]) < 110;   // over den røde bund beholdes fløde
+      if (n.length === 3 && !dark) setBarColor(...n); else setBarColor(239, 232, 217);
     }
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta && meta.getAttribute("content") !== hex) meta.setAttribute("content", hex);
   }
   const request = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   addEventListener("scroll", request, { passive: true });
