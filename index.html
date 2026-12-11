@@ -222,27 +222,24 @@
 
   /* Fotobånd: billeder fra vores forhold, der glider ind og ud af skærmen */
   .c-reel { padding: 0 0 var(--pad); }
-  .c-reel .wrap { max-width: calc(1100px + 2 * var(--gutter)); padding: 0 var(--gutter); }
   .reel {
-    position: relative; overflow: hidden; margin-top: .5rem; --h: clamp(210px, 30vw, 320px); --gap: clamp(1.1rem, 2.6vw, 2rem);
+    position: relative; overflow: hidden; --h: clamp(190px, 52vw, 240px); --gap: clamp(1.1rem, 2.6vw, 2rem);
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   }
-  .reel-track { display: flex; width: max-content; animation: reel-move var(--dur, 60s) linear infinite; will-change: transform; }
-  .reel:hover .reel-track, .reel:focus-within .reel-track { animation-play-state: paused; }
-  .reel-set { display: flex; align-items: center; gap: var(--gap); padding: 3.4rem var(--gap) 3.4rem 0; }
-  @keyframes reel-move { to { transform: translateX(-50%); } }
+  .reel-track { display: flex; width: max-content; will-change: transform; }   /* flyttes af scriptet: konstant fart, eller med fingeren/musen */
+  .reel-set { display: flex; align-items: center; gap: var(--gap); padding: 3rem var(--gap) 3rem 0; }
   .reel-item { flex: none; margin: 0; transform: translateY(var(--y, 0)) rotate(var(--r, 0deg)); }
   .reel-frame {
     position: relative; height: var(--h); aspect-ratio: var(--ar, 4 / 5); border-radius: 20px; overflow: hidden;
-    background: var(--bgc, var(--blush)); box-shadow: 0 8px 22px rgba(125,2,1,.14);
+    background: var(--bgc, var(--blush)); box-shadow: 0 4px 14px rgba(0,0,0,.08);
   }
-  .reel-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .reel-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
   .reel-frame .ph { position: absolute; left: 50%; top: 50%; width: 34px; height: auto; transform: translate(-50%, -50%); color: var(--ink); opacity: .35; }
   .reel-frame.has-img .ph { display: none; }
-  .reel-item figcaption { margin-top: .6rem; text-align: center; font-size: .85rem; font-weight: 500; }
-  @media (max-width: 600px) { .reel { --h: clamp(190px, 52vw, 240px); } }
+  @media (min-width: 601px) { .reel { --h: clamp(140px, 14vw, 180px); } }   /* mindre billeder på tablet og computer */
   @media (prefers-reduced-motion: reduce) {
-    .reel { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+    .reel { overflow-x: auto; touch-action: auto; cursor: auto; -webkit-mask-image: none; mask-image: none; }
     .reel-set[aria-hidden="true"] { display: none; }
   }
 
@@ -696,9 +693,6 @@
   </section>
 
   <section class="sec c-reel" id="forloeb" aria-label="Billeder fra vores forhold">
-    <div class="wrap">
-      <p class="lab reveal"><b>Vores historie</b></p>
-    </div>
     <div class="reel reveal" id="reel" role="group" aria-label="Billeder fra vi mødte hinanden til nu">
       <div class="reel-track" id="reelTrack"></div>
     </div>
@@ -957,17 +951,17 @@ const RSVP = {
 
 // Fotobånd: billeder fra jeres forhold, fra første gang til nu.
 // Læg billederne i mappen "billeder" og ret filnavnene herunder. Tilføj eller slet linjer, som I vil (4-12 billeder er pænest).
-// "caption" er en lille tekst under billedet og kan udelades. "ratio" (fx "3 / 4", "1 / 1" eller "4 / 3") kan sættes, hvis I vil bestemme formen selv.
+// "ratio" (fx "3 / 4", "1 / 1" eller "4 / 3") kan sættes på et billede, hvis I vil bestemme formen selv.
 // Mangler et billede, vises en farvet ramme med et hjerte, så I kan se pladsen.
 const FORLOEB = [
-  { src: "billeder/forloeb-1.jpg", caption: "Dengang vi mødte hinanden" },
+  { src: "billeder/forloeb-1.jpg" },
   { src: "billeder/forloeb-2.jpg" },
   { src: "billeder/forloeb-3.jpg" },
   { src: "billeder/forloeb-4.jpg" },
   { src: "billeder/forloeb-5.jpg" },
   { src: "billeder/forloeb-6.jpg" },
   { src: "billeder/forloeb-7.jpg" },
-  { src: "billeder/forloeb-8.jpg", caption: "I dag" }
+  { src: "billeder/forloeb-8.jpg" }
 ];
 
 // Adgangskode til siden (store/små bogstaver er ligegyldige)
@@ -1211,7 +1205,7 @@ document.getElementById("copyBtn").addEventListener("click", async () => {
       if (it.p.src) {
         const img = new Image();
         img.loading = "lazy"; img.decoding = "async";
-        img.alt = hidden ? "" : (it.p.alt || it.p.caption || "Billede fra vores forhold");
+        img.alt = hidden ? "" : (it.p.alt || "Billede fra vores forhold");
         img.addEventListener("load", () => frame.classList.add("has-img"));
         img.addEventListener("error", () => {
           if (!img.dataset.retry && img.src.includes("/billeder/")) { img.dataset.retry = "1"; img.src = it.p.src.replace(/^.*\//, ""); }
@@ -1221,13 +1215,49 @@ document.getElementById("copyBtn").addEventListener("click", async () => {
         frame.appendChild(img);
       }
       fig.appendChild(frame);
-      if (it.p.caption) { const c = document.createElement("figcaption"); c.textContent = it.p.caption; fig.appendChild(c); }
       set.appendChild(fig);
     });
     return set;
   }
   track.append(makeSet(false), makeSet(true));
-  track.style.setProperty("--dur", Math.max(30, items.length * 7) + "s");   // ca. 7 sekunder pr. billede
+
+  /* Bevægelse: konstant fart mod venstre. Trækker man i båndet, følger det musen/fingeren, og slipper man, kører det videre i samme fart. */
+  if (reduce) return;                       // reducer bevægelse: båndet står stille og kan stryges i hånden
+  const reelEl = document.getElementById("reel");
+  const SPEED = 40;                         // pixel pr. sekund
+  let loopW = 0, off = 0, last = 0, raf = 0, visible = false, dragging = false, lastX = 0;
+  const measure = () => { loopW = track.firstElementChild.getBoundingClientRect().width; };
+  const apply = () => { track.style.transform = `translate3d(${-off}px,0,0)`; };
+  const wrap = () => { if (loopW > 0) off = ((off % loopW) + loopW) % loopW; };
+  function frame(t) {
+    raf = 0;
+    if (!visible) return;
+    const dt = Math.min(0.05, (t - last) / 1000);
+    last = t;
+    if (!dragging) { off += SPEED * dt; wrap(); apply(); }
+    raf = requestAnimationFrame(frame);
+  }
+  const start = () => { if (!raf && visible) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  measure();
+  if ("ResizeObserver" in window) new ResizeObserver(measure).observe(track.firstElementChild); else addEventListener("resize", measure);
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) { measure(); start(); } }, { rootMargin: "200px 0px" }).observe(reelEl);
+  } else { visible = true; start(); }
+
+  reelEl.addEventListener("pointerdown", e => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    dragging = true; lastX = e.clientX;
+    reelEl.classList.add("drag");
+    try { reelEl.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  reelEl.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    off -= e.clientX - lastX; lastX = e.clientX;
+    wrap(); apply();
+  });
+  const release = () => { dragging = false; reelEl.classList.remove("drag"); };
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(n => reelEl.addEventListener(n, release));
+  reelEl.addEventListener("dragstart", e => e.preventDefault());
 })();
 
 initReveal();
