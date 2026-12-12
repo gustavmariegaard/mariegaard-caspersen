@@ -241,7 +241,8 @@
     position: relative; height: var(--h); aspect-ratio: var(--ar, 4 / 5); border-radius: 20px; overflow: hidden;
     background: var(--bgc, var(--blush)); box-shadow: 0 4px 14px rgba(0,0,0,.08);
   }
-  .reel-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+  .reel-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; opacity: 0; transition: opacity .5s ease; }
+  .reel-frame.has-img img { opacity: 1; }
   .reel-frame .ph { position: absolute; left: 50%; top: 50%; width: 34px; height: auto; transform: translate(-50%, -50%); color: var(--ink); opacity: .35; }
   .reel-frame.has-img .ph { display: none; }
   @media (min-width: 601px) { .reel { --h: clamp(168px, 16.8vw, 216px); } }   /* mindre billeder på tablet og computer */
@@ -982,7 +983,9 @@ const FORLOEB = [
   { src: "billeder/forloeb-22.jpg", ratio: "506 / 900" },
   { src: "billeder/forloeb-23.jpg", ratio: "582 / 900" },
   { src: "billeder/forloeb-24.jpg", ratio: "675 / 900" },
-  { src: "billeder/forloeb-25.jpg", ratio: "506 / 900" }
+  { src: "billeder/forloeb-25.jpg", ratio: "506 / 900" },
+  { src: "billeder/forloeb-26.jpg", ratio: "1200 / 900" },
+  { src: "billeder/forloeb-27.jpg", ratio: "1200 / 900" }
 ];
 
 // Adgangskode til siden (store/små bogstaver er ligegyldige)
@@ -1225,14 +1228,14 @@ document.getElementById("copyBtn").addEventListener("click", async () => {
       frame.innerHTML = '<svg class="ph ill" viewBox="0 0 24 22" aria-hidden="true" focusable="false"><use href="#ill-heart"/></svg>';
       if (it.p.src) {
         const img = new Image();
-        img.loading = "lazy"; img.decoding = "async";
+        img.decoding = "async"; img.fetchPriority = "low";
         img.alt = hidden ? "" : (it.p.alt || "Billede fra vores forhold");
         img.addEventListener("load", () => frame.classList.add("has-img"));
         img.addEventListener("error", () => {
           if (!img.dataset.retry && img.src.includes("/billeder/")) { img.dataset.retry = "1"; img.src = it.p.src.replace(/^.*\//, ""); }
           else img.remove();
         });
-        img.src = it.p.src;
+        img.dataset.src = it.p.src;               // hentes først, når båndet nærmer sig (se "loadImages")
         frame.appendChild(img);
       }
       fig.appendChild(frame);
@@ -1241,6 +1244,22 @@ document.getElementById("copyBtn").addEventListener("click", async () => {
     return set;
   }
   track.append(makeSet(false), makeSet(true));
+
+  /* Billederne hentes først, når båndet er ved at komme til syne, og kommer ind lidt ad gangen.
+     Så konkurrerer de ikke med resten af siden, når den åbnes. Anden række genbruger de samme filer (hentes ikke igen). */
+  let started = false;
+  function loadImages() {
+    if (started) return;
+    started = true;
+    const first = [...track.firstElementChild.querySelectorAll("img[data-src]")];
+    const second = [...track.lastElementChild.querySelectorAll("img[data-src]")];
+    first.forEach((img, i) => setTimeout(() => { img.src = img.dataset.src; }, i * 70));
+    setTimeout(() => second.forEach(img => { img.src = img.dataset.src; }), first.length * 70 + 200);
+  }
+  if ("IntersectionObserver" in window) {
+    const lazy = new IntersectionObserver(es => { if (es[0].isIntersecting) { lazy.disconnect(); loadImages(); } }, { rootMargin: "400px 0px" });
+    lazy.observe(document.getElementById("reel"));
+  } else { loadImages(); }
 
   /* Bevægelse: konstant fart mod venstre. Trækker man i båndet, følger det musen/fingeren, og slipper man, kører det videre i samme fart. */
   if (reduce) return;                       // reducer bevægelse: båndet står stille og kan stryges i hånden
