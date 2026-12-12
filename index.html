@@ -134,6 +134,9 @@
   .scroll-cue.cue-right { left: auto; transform: none; right: var(--edge); }
   .scroll-cue.cue-hide { visibility: hidden; }
   .scrolled .scroll-cue { opacity: 0; pointer-events: none; }
+  /* Skjult fra start og vises først, når scriptet har set, at man står øverst (ellers blinker den ved genindlæsning midt på siden) */
+  .js .scroll-cue { opacity: 0; pointer-events: none; }
+  .js .scroll-cue.cue-on { opacity: 1; pointer-events: auto; }
   .scroll-cue i { position: relative; display: block; width: 1.5px; height: 40px; background: rgba(125,2,1,.25); overflow: hidden; }
   .scroll-cue i::after { content: ""; position: absolute; left: 0; top: -16px; width: 100%; height: 16px; background: var(--ink); animation: cue 1.9s ease-in-out infinite; }
   @keyframes cue { to { transform: translateY(58px); } }
@@ -940,11 +943,10 @@
    INDSTILLINGER – ret her
    ===================================================== */
 
-// Tilmelding: knapperne åbner en ny, tom e-mail eller sms til jer (ingen forududfyldt tekst).
+// Tilmelding: knapperne åbner en ny, tom e-mail eller sms til jer begge (ingen forududfyldt tekst).
 const RSVP = {
-  to: "gustav_mariegaard@outlook.com",   // <- e-mail, som svaret sendes til
-  cc: "camilla@casp.dk",                 // <- får en kopi
-  sms: "+45 26 27 09 96"                 // <- nummeret, som sms-tilmeldinger sendes til
+  to: ["gustav_mariegaard@outlook.com", "camilla@casp.dk"],   // <- e-mails, som svaret sendes til (begge er modtagere, ingen i Cc)
+  sms: ["+45 50 48 31 09", "+45 26 27 09 96"]                 // <- numre, som sms-tilmeldinger sendes til (Gustav, Camilla)
 };
 
 // Fotobånd: billeder fra jeres forhold, fra første gang til nu.
@@ -1437,6 +1439,11 @@ initReveal();
   }
   let timer;
   const schedule = () => { clearTimeout(timer); timer = setTimeout(place, 150); };
+  const sync = () => cue.classList.toggle("cue-on", scrollY <= 8);
+  addEventListener("scroll", sync, { passive: true });
+  addEventListener("pageshow", () => setTimeout(sync, 350));
+  addEventListener("load", () => setTimeout(sync, 350));    // efter at browseren har gendannet scrollpositionen
+  if (document.readyState === "complete") setTimeout(sync, 350);
   place();
   addEventListener("load", schedule);
   addEventListener("resize", schedule);
@@ -1486,19 +1493,18 @@ initReveal();
   const smsBtn = document.getElementById("rsvpSms");
   const msg = document.getElementById("rsvpMsg");
 
-  // E-mail: modtager, kopi og emne. Selve beskeden står tom.
-  mailBtn.href = "mailto:" + RSVP.to + "?cc=" + encodeURIComponent(RSVP.cc) +
-    "&subject=" + encodeURIComponent("Tilmelding til bryllup 24. juli 2027");
+  // E-mail: begge som modtagere (ikke Cc) og emne. Selve beskeden står tom.
+  mailBtn.href = "mailto:" + RSVP.to.join(",") + "?subject=" + encodeURIComponent("Tilmelding til bryllup 24. juli 2027");
 
-  const digits = RSVP.sms.replace(/\D/g, "");
-  const smsMissing = !digits || /^(45)?0+$/.test(digits);
-  if (smsMissing) {
+  // Sms: begge numre som modtagere (en gruppebesked). Ugyldige numre springes over.
+  const numbers = RSVP.sms.map(n => n.replace(/[^\d+]/g, "")).filter(n => { const d = n.replace(/\D/g, ""); return d && !/^(45)?0+$/.test(d); });
+  if (!numbers.length) {
     smsBtn.addEventListener("click", e => {
       e.preventDefault();
       msg.textContent = "Sms er ikke sat op endnu. Brug e-mail i stedet.";
     });
   } else {
-    smsBtn.href = "sms:" + RSVP.sms.replace(/[^\d+]/g, "");
+    smsBtn.href = "sms:" + numbers.join(",");
   }
 })();
 </script>
