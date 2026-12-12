@@ -17,6 +17,8 @@
   (function () {
     var d = document.documentElement;
     d.classList.add("js");
+    // Har man været på siden i denne fane, skal en gammel #adresse (fra et menuklik) ikke styre, hvor man lander ved genindlæsning
+    try { if (location.hash && sessionStorage.getItem("bryllup_pos")) history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     try {
       if (localStorage.getItem("bryllup_ok") === "1" || sessionStorage.getItem("bryllup_ok") === "1") d.classList.add("unlocked");
     } catch (e) {}
@@ -954,17 +956,34 @@ const RSVP = {
 
 // Fotobånd: billeder fra jeres forhold, fra første gang til nu.
 // Læg billederne i mappen "billeder" og ret filnavnene herunder. Tilføj eller slet linjer, som I vil (4-12 billeder er pænest).
-// "ratio" (fx "3 / 4", "1 / 1" eller "4 / 3") kan sættes på et billede, hvis I vil bestemme formen selv.
+// "ratio" er billedets egen form (bredde / højde), så intet beskæres. Slet "ratio" på et billede, hvis det i stedet skal have en tilfældig form.
 // Mangler et billede, vises en farvet ramme med et hjerte, så I kan se pladsen.
 const FORLOEB = [
-  { src: "billeder/forloeb-1.jpg" },
-  { src: "billeder/forloeb-2.jpg" },
-  { src: "billeder/forloeb-3.jpg" },
-  { src: "billeder/forloeb-4.jpg" },
-  { src: "billeder/forloeb-5.jpg" },
-  { src: "billeder/forloeb-6.jpg" },
-  { src: "billeder/forloeb-7.jpg" },
-  { src: "billeder/forloeb-8.jpg" }
+  { src: "billeder/forloeb-1.jpg", ratio: "506 / 900" },
+  { src: "billeder/forloeb-2.jpg", ratio: "675 / 900" },
+  { src: "billeder/forloeb-3.jpg", ratio: "506 / 900" },
+  { src: "billeder/forloeb-4.jpg", ratio: "675 / 900" },
+  { src: "billeder/forloeb-5.jpg", ratio: "675 / 900" },
+  { src: "billeder/forloeb-6.jpg", ratio: "576 / 900" },
+  { src: "billeder/forloeb-7.jpg", ratio: "1179 / 884" },
+  { src: "billeder/forloeb-8.jpg", ratio: "506 / 900" },
+  { src: "billeder/forloeb-9.jpg", ratio: "675 / 900" },
+  { src: "billeder/forloeb-10.jpg", ratio: "675 / 900" },
+  { src: "billeder/forloeb-11.jpg", ratio: "675 / 900" },
+  { src: "billeder/forloeb-12.jpg", ratio: "506 / 900" },
+  { src: "billeder/forloeb-13.jpg", ratio: "675 / 900" },
+  { src: "billeder/forloeb-14.jpg", ratio: "506 / 900" },
+  { src: "billeder/forloeb-15.jpg", ratio: "675 / 900" },
+  { src: "billeder/forloeb-16.jpg", ratio: "675 / 900" },
+  { src: "billeder/forloeb-17.jpg", ratio: "675 / 900" },
+  { src: "billeder/forloeb-18.jpg", ratio: "1179 / 884" },
+  { src: "billeder/forloeb-19.jpg", ratio: "675 / 900" },
+  { src: "billeder/forloeb-20.jpg", ratio: "675 / 900" },
+  { src: "billeder/forloeb-21.jpg", ratio: "506 / 900" },
+  { src: "billeder/forloeb-22.jpg", ratio: "506 / 900" },
+  { src: "billeder/forloeb-23.jpg", ratio: "582 / 900" },
+  { src: "billeder/forloeb-24.jpg", ratio: "675 / 900" },
+  { src: "billeder/forloeb-25.jpg", ratio: "506 / 900" }
 ];
 
 // Adgangskode til siden (store/små bogstaver er ligegyldige)
@@ -1490,6 +1509,52 @@ initReveal();
   addEventListener("resize", request);
   document.addEventListener("menutoggle", () => { request(); setTimeout(request, 350); });
   update();
+})();
+
+/* =====================================================
+   Husk, hvor man var ved genindlæsning
+   Browserens egen gendannelse rammer ved siden af, fordi sidens højde ændrer sig, mens skrifttyper og billeder hentes, og fordi
+   "glid blødt" (scroll-behavior) kan gøre den til en lang rulletur. Her gemmes afsnit + afstand, og man sendes tilbage dér, når siden er klar.
+   ===================================================== */
+(function keepPlace() {
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  const KEY = "bryllup_pos";
+  const root = document.documentElement;
+  const list = () => [...document.querySelectorAll("header.hero, main > section, footer")];
+  let ready = false, queued = false;
+
+  function save() {
+    queued = false;
+    if (!ready || !root.classList.contains("unlocked")) return;
+    const secs = list();
+    let idx = 0;
+    secs.forEach((el, i) => { if (el.getBoundingClientRect().top <= 1) idx = i; });
+    try { sessionStorage.setItem(KEY, JSON.stringify({ i: idx, off: Math.round(-secs[idx].getBoundingClientRect().top) })); } catch (e) {}
+  }
+  const request = () => { if (!queued) { queued = true; requestAnimationFrame(save); } };
+  addEventListener("scroll", request, { passive: true });
+  addEventListener("pagehide", save);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
+
+  function restore() {
+    if (ready) return;
+    let pos = null;
+    try { pos = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) {}
+    const secs = list();
+    if (pos && secs[pos.i] && root.classList.contains("unlocked") && scrollY < 20) {
+      const y = Math.max(0, Math.round(secs[pos.i].getBoundingClientRect().top + scrollY + pos.off));
+      const prev = root.style.scrollBehavior;
+      root.style.scrollBehavior = "auto";          // hop, ikke rulletur
+      window.scrollTo(0, y);
+      root.style.scrollBehavior = prev;
+    }
+    ready = true;
+    request();
+  }
+  const fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  const loaded = document.readyState === "complete" ? Promise.resolve() : new Promise(r => addEventListener("load", r, { once: true }));
+  Promise.all([fonts, loaded]).then(() => requestAnimationFrame(restore));
+  setTimeout(restore, 4000);                       // sikkerhedsnet, hvis noget hænger
 })();
 
 /* =====================================================
