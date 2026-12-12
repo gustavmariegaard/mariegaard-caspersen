@@ -239,12 +239,11 @@
   .reel-item { flex: none; margin: 0; transform: translateY(var(--y, 0)) rotate(var(--r, 0deg)); }
   .reel-frame {
     position: relative; height: var(--h); aspect-ratio: var(--ar, 4 / 5); border-radius: 20px; overflow: hidden;
-    background: var(--bgc, var(--blush)); box-shadow: 0 4px 14px rgba(0,0,0,.08);
+    box-shadow: 0 4px 14px rgba(0,0,0,.08);
+    opacity: 0; transition: opacity .45s ease;   /* ingen pladsholdere: rammen vises først, når billedet er hentet */
   }
-  .reel-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; opacity: 0; transition: opacity .5s ease; }
-  .reel-frame.has-img img { opacity: 1; }
-  .reel-frame .ph { position: absolute; left: 50%; top: 50%; width: 34px; height: auto; transform: translate(-50%, -50%); color: var(--ink); opacity: .35; }
-  .reel-frame.has-img .ph { display: none; }
+  .reel-frame.has-img { opacity: 1; }
+  .reel-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
   @media (min-width: 601px) { .reel { --h: clamp(168px, 16.8vw, 216px); } }   /* mindre billeder på tablet og computer */
   @media (prefers-reduced-motion: reduce) {
     .reel { overflow-x: auto; touch-action: auto; cursor: auto; }
@@ -1226,7 +1225,6 @@ document.getElementById("copyBtn").addEventListener("click", async () => {
       fig.style.cssText = `--r:${it.r};--y:${it.y};--ar:${it.ar};--bgc:${it.tint}`;
       const frame = document.createElement("div");
       frame.className = "reel-frame";
-      frame.innerHTML = '<svg class="ph ill" viewBox="0 0 24 22" aria-hidden="true" focusable="false"><use href="#ill-heart"/></svg>';
       if (it.p.src) {
         const img = new Image();
         img.decoding = "async"; img.fetchPriority = "low";
@@ -1246,7 +1244,7 @@ document.getElementById("copyBtn").addEventListener("click", async () => {
   }
   track.append(makeSet(false), makeSet(true));
 
-  /* Billederne hentes først, når båndet er ved at komme til syne, og kommer ind lidt ad gangen.
+  /* Billederne hentes først, når båndet er ved at komme til syne, og toner ind, når de er hentet.
      Så konkurrerer de ikke med resten af siden, når den åbnes. Anden række genbruger de samme filer (hentes ikke igen). */
   let started = false;
   function loadImages() {
@@ -1254,8 +1252,8 @@ document.getElementById("copyBtn").addEventListener("click", async () => {
     started = true;
     const first = [...track.firstElementChild.querySelectorAll("img[data-src]")];
     const second = [...track.lastElementChild.querySelectorAll("img[data-src]")];
-    first.forEach((img, i) => setTimeout(() => { img.src = img.dataset.src; }, i * 70));
-    setTimeout(() => second.forEach(img => { img.src = img.dataset.src; }), first.length * 70 + 200);
+    first.forEach(img => { img.src = img.dataset.src; });
+    second.forEach(img => { img.src = img.dataset.src; });
   }
   if ("IntersectionObserver" in window) {
     const lazy = new IntersectionObserver(es => { if (es[0].isIntersecting) { lazy.disconnect(); loadImages(); } }, { rootMargin: "400px 0px" });
