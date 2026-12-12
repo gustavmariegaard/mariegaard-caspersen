@@ -329,6 +329,9 @@
   .notice a { color: var(--ink); text-decoration-thickness: 1px; }
   .notice-mark { flex: none; display: grid; place-items: center; width: 1.8rem; height: 1.8rem; margin-top: .1rem; border-radius: 50%; background: var(--ink); color: var(--cream); font-weight: 700; }
   .rsvp-step { margin: 0 0 1rem; font-weight: 500; }
+  .rsvp-tel { display: flex; flex-wrap: wrap; gap: .4rem 2rem; margin: 1.6rem 0 0; }
+  .rsvp-tel span { font-weight: 500; }
+  .rsvp-tel a { color: var(--ink); font-weight: 400; text-decoration-thickness: 1px; text-underline-offset: 3px; margin-left: .35rem; white-space: nowrap; }
 
 
   footer { position: relative; overflow: hidden; background: var(--red); color: var(--cream); padding: clamp(3rem, 7vw, 5rem) var(--gutter) calc(2rem + var(--safe-bottom)); }
@@ -732,7 +735,7 @@
             Skydebanevej 50<br>
             9000 Aalborg
           </address>
-          <p>Vielsen holdes ved vandet. Festen holdes i tipien, og hytterne til overnatning ligger lige ved siden af.</p>
+          <p>Vielsen holdes ved vandet, og festen holdes i tipien. Hytterne til overnatning ligger lige ved siden af.</p>
           <p class="small">Der ligger en stor, gratis parkeringsplads lige ved siden af Hytteøen.</p>
           <p><a class="btn ol" href="https://www.google.com/maps/dir/?api=1&destination=Skydebanevej+50,+9000+Aalborg" target="_blank" rel="noopener noreferrer">Find vej i Google Maps</a></p>
         </div>
@@ -855,12 +858,16 @@
         <p><strong>Husk at booke din hytte selv, hvis du overnatter.</strong> Du kan <a href="https://www.tabu-catering.dk/hyttebooking" target="_blank" rel="noopener noreferrer">booke her</a> og bruge rabatkoden, som du finder under <a href="#overnatning">overnatning</a>. Giv os gerne besked, hvis du overnatter i én af hytterne.</p>
       </aside>
 
-      <p class="rsvp-step reveal">Vælg, hvordan du vil svare.</p>
+      <p class="rsvp-step reveal">Giv os et svar gennem én af mulighederne herunder</p>
       <div class="rsvp-btns reveal">
         <a class="btn" id="rsvpMail" href="mailto:gustav_mariegaard@outlook.com">Tilmeld via e-mail</a>
         <a class="btn ol" id="rsvpSms" href="#tilmelding">Tilmeld via sms</a>
       </div>
       <p class="status" id="rsvpMsg" role="status" aria-live="polite"></p>
+      <p class="rsvp-tel reveal">
+        <span>Gustav <a href="tel:+4550483109">+45 50 48 31 09</a></span>
+        <span>Camilla <a href="tel:+4526270996">+45 26 27 09 96</a></span>
+      </p>
     </div>
   </section>
 
