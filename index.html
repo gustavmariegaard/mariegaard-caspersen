@@ -1422,7 +1422,7 @@ initReveal();
       if (svg && svg !== e) continue;
       const box = e.getBoundingClientRect();
       if (box.top > innerHeight + 40 || box.bottom < 0) continue;                              // uden for skærmen
-      if ((e.matches("svg, .switch, .btn, .tile, .map, .alb, .heat") || (e.children.length === 0 && !svg && !e.textContent.trim())) && hits(box)) return true;
+      if ((e.matches("svg, .switch, .btn, .tile, .map, .alb, .heat, .reel-frame") || (e.children.length === 0 && !svg && !e.textContent.trim())) && hits(box)) return true;
       for (const n of e.childNodes) {
         if (n.nodeType === 3 && n.textContent.trim()) {
           const r = document.createRange();
@@ -1435,10 +1435,14 @@ initReveal();
   }
   function place() {
     if (scrollY > 10) return;                       // vurderes kun øverst på siden
+    // Mål teksten, som den står, når "glid op"-animationen er færdig (ellers ligger den 22 px for lavt og ser fri ud)
+    document.documentElement.classList.add("measuring");
     cue.classList.remove("cue-right", "cue-hide");
-    if (!blocked()) return;
-    cue.classList.add("cue-right");
-    if (blocked()) cue.classList.add("cue-hide");
+    if (blocked()) {
+      cue.classList.add("cue-right");
+      if (blocked()) cue.classList.add("cue-hide");
+    }
+    document.documentElement.classList.remove("measuring");
   }
   let timer;
   const schedule = () => { clearTimeout(timer); timer = setTimeout(place, 150); };
