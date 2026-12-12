@@ -319,7 +319,6 @@
   input[type="text"]:focus, textarea:focus, select:focus { outline: 0; border-color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
   .status { min-height: 1.5em; font-weight: 500; margin: 0; }
   .rsvp-btns { display: flex; flex-wrap: wrap; gap: .8rem; margin: 0 0 1rem; }
-  .rsvp .hint { margin: 0 0 .8rem; max-width: 52ch; }
   .rsvp .status { color: var(--tomato); }
   .notice { display: flex; gap: 1rem; align-items: flex-start; max-width: 640px; margin: 0 0 2.6rem; padding: 1.35rem 1.5rem; border: 2px solid var(--ink); color: var(--ink); }
   .notice p { margin: 0; line-height: 1.5; }
@@ -911,12 +910,11 @@
         <p><strong>Husk at booke din hytte selv, hvis du overnatter.</strong> Du kan <a href="https://www.tabu-catering.dk/hyttebooking" target="_blank" rel="noopener noreferrer">booke her</a> og bruge rabatkoden under <a href="#overnatning">overnatning</a>.</p>
       </aside>
 
-      <p class="rsvp-step reveal">Vælg, hvordan du vil svare. Så åbner vi en skabelon til dig.</p>
+      <p class="rsvp-step reveal">Vælg, hvordan du vil svare. Så åbner vi en ny besked til os.</p>
       <div class="rsvp-btns reveal">
         <a class="btn" id="rsvpMail" href="mailto:gustav_mariegaard@outlook.com">Tilmeld via e-mail</a>
         <a class="btn ol" id="rsvpSms" href="#tilmelding">Tilmeld via sms</a>
       </div>
-      <p class="hint reveal">Beskeden er udfyldt på forhånd. Du skal bare skrive navne, indsætte dine svar og trykke send.</p>
       <p class="status" id="rsvpMsg" role="status" aria-live="polite"></p>
     </div>
   </section>
@@ -942,7 +940,7 @@
    INDSTILLINGER – ret her
    ===================================================== */
 
-// Tilmelding: knapperne åbner en færdig e-mail eller sms til jer.
+// Tilmelding: knapperne åbner en ny, tom e-mail eller sms til jer (ingen forududfyldt tekst).
 const RSVP = {
   to: "gustav_mariegaard@outlook.com",   // <- e-mail, som svaret sendes til
   cc: "camilla@casp.dk",                 // <- får en kopi
@@ -1481,37 +1479,17 @@ initReveal();
 })();
 
 /* =====================================================
-   Tilmelding: knapperne åbner en færdig e-mail eller sms
+   Tilmelding: knapperne åbner en ny e-mail eller sms til jer
    ===================================================== */
 (function rsvp() {
   const mailBtn = document.getElementById("rsvpMail");
   const smsBtn = document.getElementById("rsvpSms");
   const msg = document.getElementById("rsvpMsg");
 
-  const mailBody = [
-    "Hej Camilla og Gustav",
-    "",
-    "Vi svarer på invitationen til jeres bryllup den 24. juli 2027.",
-    "",
-    "Navne (fornavn og efternavn på alle, der svarer):",
-    "Kommer I? (ja / nej, skriv det pr. person, hvis ikke alle kommer):",
-    "Overnatter I? (ja / nej / ved ikke endnu):",
-    "Allergier eller særlige hensyn til maden (skriv gerne, hvem det gælder):",
-    "Besked til os (valgfrit):",
-    "",
-    "Mange hilsner"
-  ].join("\r\n");
+  // E-mail: modtager, kopi og emne. Selve beskeden står tom.
   mailBtn.href = "mailto:" + RSVP.to + "?cc=" + encodeURIComponent(RSVP.cc) +
-    "&subject=" + encodeURIComponent("Tilmelding til bryllup 24. juli 2027") +
-    "&body=" + encodeURIComponent(mailBody);
+    "&subject=" + encodeURIComponent("Tilmelding til bryllup 24. juli 2027");
 
-  const smsBody = [
-    "Hej Camilla og Gustav! Vi svarer på invitationen til bryllup den 24. juli 2027.",
-    "Navne:",
-    "Kommer I? (ja/nej, pr. person hvis ikke alle):",
-    "Overnatter I? (ja/nej/ved ikke):",
-    "Allergier (skriv hvem det gælder):"
-  ].join("\n");
   const digits = RSVP.sms.replace(/\D/g, "");
   const smsMissing = !digits || /^(45)?0+$/.test(digits);
   if (smsMissing) {
@@ -1520,8 +1498,7 @@ initReveal();
       msg.textContent = "Sms er ikke sat op endnu. Brug e-mail i stedet.";
     });
   } else {
-    // "?&body=" virker både på iPhone og Android
-    smsBtn.href = "sms:" + RSVP.sms.replace(/[^\d+]/g, "") + "?&body=" + encodeURIComponent(smsBody);
+    smsBtn.href = "sms:" + RSVP.sms.replace(/[^\d+]/g, "");
   }
 })();
 </script>
